@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Virtual Environment
+venv/
+env/
+.venv/
+
+# Environment variables (BOT TOKEN burada!)
+.env
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Generated files
+*.png
+brooks_bot/latest_chart.png
+
+# PDF (çok büyük)
+*.pdf
+
+# Gemini
+.gemini/
