@@ -22,9 +22,15 @@ env/
 Thumbs.db
 .DS_Store
 
-# Generated files
-*.png
+# Generated files (sadece oluşturulan chart)
 brooks_bot/latest_chart.png
+btc_h1_chart.png
+
+# Figures klasörlerini DAHIL ET (gitignore'dan hariç tut)
+!brooks_bot/figures/
+!brooks_bot/figures/**
+!figures/
+!figures/**
 
 # PDF (çok büyük)
 *.pdf

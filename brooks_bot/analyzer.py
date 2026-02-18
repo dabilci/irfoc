@@ -28,12 +28,12 @@ def generate_analysis_message(patterns, levels):
     ema_pos = "üzerinde" if price > ema else "altında"
 
     # =============================================
-    # ANA MESAJ
+    # ANA MESAJ (HTML formatı)
     # =============================================
-    msg = f"""📊 *{pair_label} {INTERVAL_LABEL} Analiz*
+    msg = f"""📊 <b>{pair_label} {INTERVAL_LABEL} Analiz</b>
 ━━━━━━━━━━━━━━━━━━━━
 
-📍 *Fiyat:* `${price:,.0f}` | *EMA20:* `${ema:,.0f}` ({ema_pos}, %{abs(ema_dist):.2f})
+📍 <b>Fiyat:</b> <code>${price:,.0f}</code> | <b>EMA20:</b> <code>${ema:,.0f}</code> ({ema_pos}, %{abs(ema_dist):.2f})
 
 """
 
@@ -41,7 +41,7 @@ def generate_analysis_message(patterns, levels):
     # FIGÜR EŞLEŞTİRMESİ
     # =============================================
     if figure.get('trade_direction') == 'WAIT':
-        msg += """⚠️ *BARBWIRE TESPİT EDİLDİ*
+        msg += """⚠️ <b>BARBWIRE TESPİT EDİLDİ</b>
 ┌──────────────────────────────────┐
 │  Piyasa kararsız durumda.       │
 │  Net bir yön oluşana kadar      │
@@ -49,14 +49,15 @@ def generate_analysis_message(patterns, levels):
 └──────────────────────────────────┘
 
 """
-        msg += f"🔍 *Sebep:* {top.get('reason', '')}\n"
+        msg += f"🔍 <b>Sebep:</b> {top.get('reason', '')}\n"
         return msg, None
 
     # Figür detayları
     medal = "🏆"
-    msg += f"""{medal} *Figür Eşleştirmesi:*
+    fig_id_safe = top['figure_id'].replace('_', ' ')
+    msg += f"""{medal} <b>Figür Eşleştirmesi:</b>
 ┌──────────────────────────────────┐
-│  *Figure {top['figure_id']}* (%{top['match_pct']} eşleşme)
+│  <b>Figure {fig_id_safe}</b> (%{top['match_pct']} eşleşme)
 │  {figure.get('name_tr', figure.get('name', 'Bilinmiyor'))}
 │
 """
@@ -69,25 +70,26 @@ def generate_analysis_message(patterns, levels):
 
         direction = figure.get('trade_direction', '')
         if direction in ('SELL', 'COUNTER') or 'bear' in figure.get('type', ''):
-            msg += f"│  📉 Düşüş devam: *%{cont}*\n"
+            msg += f"│  📉 Düşüş devam: <b>%{cont}</b>\n"
             msg += f"│  📈 Tersine dönüş: %{rev}\n"
         else:
-            msg += f"│  📈 Yükseliş devam: *%{cont}*\n"
+            msg += f"│  📈 Yükseliş devam: <b>%{cont}</b>\n"
             msg += f"│  📉 Tersine dönüş: %{rev}\n"
         msg += f"│  ➡️  Yatay: %{side}\n"
 
     msg += "└──────────────────────────────────┘\n\n"
 
     # Eşleşme sebebi
-    msg += f"🔍 *Sebep:* {top.get('reason', '')}\n\n"
+    msg += f"🔍 <b>Sebep:</b> {top.get('reason', '')}\n\n"
 
     # İkincil eşleşmeler
     if len(patterns) > 1:
-        msg += "📋 *Diğer Eşleşmeler:*\n"
+        msg += "📋 <b>Diğer Eşleşmeler:</b>\n"
         for p in patterns[1:3]:
             fig2 = FIGURES.get(p['figure_id'], {})
             name2 = fig2.get('name_tr', fig2.get('name', p['figure_id']))
-            msg += f"  • Figure {p['figure_id']} — {name2} (%{p['match_pct']})\n"
+            fig_id2 = p['figure_id'].replace('_', ' ')
+            msg += f"  • Figure {fig_id2} — {name2} (%{p['match_pct']})\n"
         msg += "\n"
 
     # =============================================
@@ -117,7 +119,7 @@ def _generate_trade_plan(figure, levels, pattern):
     swing_low = levels['swing_low']
 
     if direction == 'WAIT':
-        return """💰 *BROOKS NE YAPAR:*
+        return """💰 <b>BROOKS NE YAPAR:</b>
 ┌─────────────────────────────────┐
 │  HİÇBİR ŞEY YAPMAZ.           │
 │  Barbwire / belirsiz piyasa.   │
@@ -133,24 +135,24 @@ def _generate_trade_plan(figure, levels, pattern):
         target1 = swing_low
         target2 = entry - (risk * 2)
 
-        return f"""💰 *BROOKS NE YAPAR:*
+        return f"""💰 <b>BROOKS NE YAPAR:</b>
 ┌─────────────────────────────────┐
-│  *GİRİŞ:* `${entry:,.0f}` altı
+│  <b>GİRİŞ:</b> <code>${entry:,.0f}</code> altı
 │          SELL STOP emri
 │
-│  *STOP:*  `${stop:,.0f}`
+│  <b>STOP:</b>  <code>${stop:,.0f}</code>
 │          (sinyal barı tepesi üzeri)
 │
-│  *HEDEF 1:* `${target1:,.0f}`
+│  <b>HEDEF 1:</b> <code>${target1:,.0f}</code>
 │          (önceki dip — ~1:1 R/R)
 │
-│  *HEDEF 2:* `${target2:,.0f}`
+│  <b>HEDEF 2:</b> <code>${target2:,.0f}</code>
 │          (ölçülü hareket — ~1:2 R/R)
 │
 │  📏 Risk: ~${risk:,.0f}
 └─────────────────────────────────┘
 
-📌 *Strateji:* Hedef 1'de yarısını kapat, kalanını Hedef 2'ye taşı.
+📌 <b>Strateji:</b> Hedef 1'de yarısını kapat, kalanını Hedef 2'ye taşı.
 """
 
     elif direction == 'BUY' or (direction == 'WITH_TREND' and price > ema):
@@ -161,29 +163,29 @@ def _generate_trade_plan(figure, levels, pattern):
         target1 = swing_high
         target2 = entry + (risk * 2)
 
-        return f"""💰 *BROOKS NE YAPAR:*
+        return f"""💰 <b>BROOKS NE YAPAR:</b>
 ┌─────────────────────────────────┐
-│  *GİRİŞ:* `${entry:,.0f}` üstü
+│  <b>GİRİŞ:</b> <code>${entry:,.0f}</code> üstü
 │          BUY STOP emri
 │
-│  *STOP:*  `${stop:,.0f}`
+│  <b>STOP:</b>  <code>${stop:,.0f}</code>
 │          (sinyal barı dibi altı)
 │
-│  *HEDEF 1:* `${target1:,.0f}`
+│  <b>HEDEF 1:</b> <code>${target1:,.0f}</code>
 │          (önceki tepe — ~1:1 R/R)
 │
-│  *HEDEF 2:* `${target2:,.0f}`
+│  <b>HEDEF 2:</b> <code>${target2:,.0f}</code>
 │          (ölçülü hareket — ~1:2 R/R)
 │
 │  📏 Risk: ~${risk:,.0f}
 └─────────────────────────────────┘
 
-📌 *Strateji:* Hedef 1'de yarısını kapat, kalanını Hedef 2'ye taşı.
+📌 <b>Strateji:</b> Hedef 1'de yarısını kapat, kalanını Hedef 2'ye taşı.
 """
 
     else:
         # WITH_TREND ama yön belirsiz
-        return """💰 *BROOKS NE YAPAR:*
+        return """💰 <b>BROOKS NE YAPAR:</b>
 ┌─────────────────────────────────┐
 │  Trendle uyumlu giriş arar.    │
 │  Şu an net sinyal barı yok.    │

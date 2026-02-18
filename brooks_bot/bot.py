@@ -78,12 +78,12 @@ async def start_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     registered_chats.add(chat_id)
 
     await update.message.reply_text(
-        f"🤖 *Al Brooks Trading Bot* aktif!\n\n"
+        f"🤖 <b>Al Brooks Trading Bot</b> aktif!\n\n"
         f"📊 Her {ANALYSIS_INTERVAL_MINUTES} dakikada bir otomatik analiz gönderilecek.\n"
         f"📌 Manuel analiz için /analiz yazın.\n"
-        f"ℹ️ Chat ID: `{chat_id}`\n\n"
-        f"_Zaman dilimi: {INTERVAL_LABEL}_",
-        parse_mode='Markdown'
+        f"ℹ️ Chat ID: <code>{chat_id}</code>\n\n"
+        f"<i>Zaman dilimi: {INTERVAL_LABEL}</i>",
+        parse_mode='HTML'
     )
     logger.info(f"Yeni kullanıcı kayıt: chat_id={chat_id}")
 
@@ -120,25 +120,25 @@ async def analyze_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
         await context.bot.send_message(
             chat_id=chat_id,
             text=message,
-            parse_mode='Markdown'
+            parse_mode='HTML'
         )
 
     except Exception as e:
         logger.error(f"Analiz hatası: {e}")
         traceback.print_exc()
-        await update.message.reply_text(f"❌ Analiz sırasında hata oluştu:\n`{str(e)}`",
-                                        parse_mode='Markdown')
+        await update.message.reply_text(f"❌ Analiz sırasında hata oluştu:\n<code>{str(e)}</code>",
+                                        parse_mode='HTML')
 
 
 async def help_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     """Yardım komutu."""
     await update.message.reply_text(
-        "📋 *Komutlar:*\n\n"
+        "📋 <b>Komutlar:</b>\n\n"
         "/start — Botu başlat\n"
         "/analiz — Anlık analiz al\n"
         "/help — Bu mesaj\n\n"
         f"⏰ Otomatik analiz her {ANALYSIS_INTERVAL_MINUTES} dakikada bir gönderilir.",
-        parse_mode='Markdown'
+        parse_mode='HTML'
     )
 
 
@@ -178,7 +178,7 @@ async def scheduled_analysis(context: ContextTypes.DEFAULT_TYPE):
                 await context.bot.send_message(
                     chat_id=chat_id,
                     text=message,
-                    parse_mode='Markdown'
+                    parse_mode='HTML'
                 )
 
                 logger.info(f"Otomatik analiz gönderildi: chat_id={chat_id}")
